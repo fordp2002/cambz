@@ -24,7 +24,9 @@ file keeps only what is CambZ's own, and links to the notes for the rest.
 
 ## Only two platforms
 
-CambZ builds for Panos and, for testing, for the host. The code for the original's
+CambZ builds for Panos and, for testing, for the host. ([A bare
+co-processor](#a-bare-co-processor) is the host build with a screen and
+keyboard.) The code for the original's
 other platforms (Unix terminals, MS-DOS, Amiga, Macintosh) was removed, which
 took the source from 316 KB to 200 KB, small enough for a double-sided DFS floppy
 and easier to read. It was removed mechanically, by:
@@ -222,6 +224,20 @@ from C is in [The screen from C][screen] and [The keyboard from C][keyboard].
 - **Names of saved games** may hold the characters of Panos's names
   (`-`, `$`, `&`, `@`, `_`), as in `adfs::0.$.games.advent1-dat`; ITF took
   only letters, digits, `/`, `:` and `.`.
+
+## A bare co-processor
+
+`bare/` builds CambZ for a co-processor without Panos
+([bare/README.md](bare/README.md)). It is the host build, `HOST`, so files go
+through the standard C library, but `bare/bare.h`, which the compiler includes
+before each file, defines the names that `machine.h` would give a default:
+`PUT_CHAR`, `GET_CH` and so on are the routines in `bare/bare.c`. They follow
+the Panos ones above, and call the host's OSWRCH, OSBYTE and OSFILE directly.
+
+In `src/` only three strings and numbers became names, so that `bare.h` can
+define them: `PLATFORM`, in the usage message, and `AUX_LETTERS` and
+`AUX_TYPE`, for the names of auxiliary files (`aux_name ()`). For Panos they are
+what they were.
 
 ## The discs
 

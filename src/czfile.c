@@ -552,7 +552,8 @@ word	*number ;
 **	characters, such as "SAMEGAME.AUX": CambZ takes up to seven letters and
 **	digits before any ".", in lower case, and adds "-txt" ("samegam-txt"):
 **	of the types a DFS floppy can hold, not "-dat", which a story is, and
-**	often of the same name. With no name it asks for one.
+**	often of the same name. With no name it asks for one. "AUX_LETTERS" and
+**	"AUX_TYPE" are the seven and the "-txt".
 */
 
 static boolean
@@ -572,7 +573,7 @@ aux_name ()
 	length = (int)(*ptr) & 0xFF ;
 	++ptr ;
 	i = 0 ;
-	while (( length > 0 ) && ( i < 7 ))
+	while (( length > 0 ) && ( i < AUX_LETTERS ))
 	{
 		ch = (int)(*ptr) & 0xFF ;
 		++ptr ;
@@ -589,7 +590,7 @@ aux_name ()
 	}
 	if ( i == 0 )
 		return ( FALSE ) ;
-	strcpy ( &name[i],"-txt" ) ;
+	strcpy ( &name[i],AUX_TYPE ) ;
 	return ( TRUE ) ;
 }
 

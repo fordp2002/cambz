@@ -36,6 +36,10 @@
 **						  An integer is passed to this routine to specify
 **						  the action required.
 **		RCFILE			: String containing name of initialization file.
+**		PLATFORM		: What CambZ is for, in its usage message (CambZ).
+**		AUX_LETTERS		: How much of the name a game gives an auxiliary
+**						  file is kept (CambZ).
+**		AUX_TYPE		: What is added to it (CambZ).
 **
 **		INIT_IO			: Routine to perform any special initialisation for
 **						  the I/O routines.
@@ -221,6 +225,18 @@ extern int	panos_kbd_hit () ;
 #ifndef	RCFILE
 #define		RCFILE			"infocom.rc"	/* CambZ: the generic build had none */
 #endif	/* RCFILE */
+
+#ifndef	PLATFORM
+#define		PLATFORM		"Panos"
+#endif	/* PLATFORM */
+
+#ifndef	AUX_LETTERS
+#define		AUX_LETTERS		7			/* CambZ: "aux_name ()" */
+#endif	/* AUX_LETTERS */
+
+#ifndef	AUX_TYPE
+#define		AUX_TYPE		"-txt"
+#endif	/* AUX_TYPE */
 
 #ifndef	HUGE
 #define		HUGE
