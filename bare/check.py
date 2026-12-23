@@ -2,9 +2,9 @@
 the transcripts with those expected, and play three games with the keyboard. bare/rules.mk runs it, in BrandySource's
 directory and with its Python.
 
-    check.py DIRECTORY
+    check.py DIRECTORY ADDRESS
 
-DIRECTORY is where bare/Makefile put CAMBZ and cambz.dat. CPU, in the environment, is the co-processor. What the
+DIRECTORY is where bare/Makefile put CAMBZ and cambz.dat, and ADDRESS where CAMBZ is loaded, in hexadecimal. CPU, in the environment, is the co-processor. What the
 checks leave, with pictures of the screen, goes in "check" there.
 
 Machine-generated: written by Claude Opus 5.6 (claude-opus-5-6), 23 December 2026.
@@ -63,11 +63,11 @@ def files_on(disc, directory=None):
     return {item.key().decode(): item.data for item in items}
 
 
-def check_transcripts(output_dirpath, work_dirpath):
+def check_transcripts(output_dirpath, work_dirpath, address):
     disc = work_dirpath / "batch.dat"
     for suffix in ".dat", ".dsc":
         disc.with_suffix(suffix).unlink(missing_ok=True)
-    files = [f"{output_dirpath / 'CAMBZ'},CAMBZ,8000,8000"]
+    files = [f"{output_dirpath / 'CAMBZ'},CAMBZ,{address},{address}"]
     commands = ""
     names = []
     for name, story in STORIES.items():
@@ -98,14 +98,15 @@ def check_transcripts(output_dirpath, work_dirpath):
     for name in names:
         # The command line comes before the transcript, and the next command after it
         text = found.get("O" + name.upper(), b"").decode("latin-1").replace("\r", "")
-        text = text.split(name.upper() + "\n", 1)[-1].rpartition("*SPOOL")[0]
+        # PiTubeDirect has a prompt of its own as well as the host's
+        text = text.split(name.upper() + "\n", 1)[-1].rpartition("*SPOOL")[0].removesuffix("arm>")
         (work_dirpath / f"{name}.out").write_text(text, encoding="latin-1")
         wanted = (ROOT_DIRPATH / f"tests/{name}.out").read_text(encoding="latin-1")
         difference = difflib.unified_diff(wanted.splitlines(), text.splitlines(), "expected", "got", lineterm="", n=1)
         report(f"transcript of {name}", text.strip() == wanted.strip(), "\n".join(list(difference)[:25]))
 
 
-def check_playing(output_dirpath, work_dirpath):
+def check_playing(output_dirpath, work_dirpath, address):
     for suffix in ".dat", ".dsc":
         shutil.copy(output_dirpath / f"cambz{suffix}", work_dirpath / f"play{suffix}")
     beeb = start(work_dirpath, "play")
@@ -201,12 +202,12 @@ def check_playing(output_dirpath, work_dirpath):
     report("the story is whole, and the saved game there", games["ADVENT"] == story and "MYGAME" in games)
 
 
-def main(output):
+def main(output, address):
     output_dirpath = Path(output)
     work_dirpath = output_dirpath / "check"
     work_dirpath.mkdir(exist_ok=True)
     with ThreadPoolExecutor() as pool:      # each has an emulator of its own
-        for done in [pool.submit(check, output_dirpath, work_dirpath) for check in (check_transcripts, check_playing)]:
+        for done in [pool.submit(check, output_dirpath, work_dirpath, address) for check in (check_transcripts, check_playing)]:
             done.result()
     if failures:
         raise SystemExit(f"{failures} failed")
@@ -214,6 +215,6 @@ def main(output):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    main(sys.argv[1])
+    main(*sys.argv[1:])

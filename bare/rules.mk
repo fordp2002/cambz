@@ -30,6 +30,6 @@ cambz-bare-disc: $(CAMBZ_OUTPUT)/CAMBZ $(SHARED)/venv/.pillow
 		$<,GAMES.CAMBZ,$(DISC_ADDRESS),$(DISC_ADDRESS)
 
 cambz-bare-check: cambz-bare-disc master $(if $(ROM_CPU), rom)
-	$(PYTHON) $(CAMBZ_ROOT)/bare/check.py $(CAMBZ_OUTPUT)
+	$(PYTHON) $(CAMBZ_ROOT)/bare/check.py $(CAMBZ_OUTPUT) $(DISC_ADDRESS)
 
 -include $(BARE_OBJS:.o=.d)

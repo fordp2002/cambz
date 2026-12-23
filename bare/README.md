@@ -9,16 +9,21 @@ linked into it. It is cross-compiled on a modern machine, for
 | `CPU=` | Co-processor |
 |---|---|
 | `ns32016` | Acorn's 32016 Second Processor, with its 32081 |
+| `m68k` | a 68000, or any other of its family |
 | `m68kfpu` | a 68020 or 68030 with a 68881 or 68882 |
+| `arm2` | an ARM2, as in Acorn's ARM Evaluation System |
+| `pinative` | a Raspberry Pi's own ARM, with PiTubeDirect |
+| `pico2` | a Raspberry Pi Pico 2 |
+| `amd64` | the PC's own CPU, in the emulator |
 
-Those two are tested. BrandySource's other CPUs should do too, but have not been tried with this.
+The source is the same for all seven. Nothing in `src/` or `bare/` asks which CPU it is for, though they
+differ in the order of their bytes and in how data must be aligned.
 
 ## Building
 
 The C library, the compilers' options and what drives the emulator are those of
 [BrandySource](https://github.com/fordp2002/BrandySource), which must be a version with
-`arch/ns32016` for the 32016. Its `tools/build_gcc_ns32k.sh` and `tools/build_gcc_m68k.sh` build the
-compilers. Give its directory as a full path:
+`arch/ns32016` for the 32016. Its README says how to get each compiler. Give its directory as a full path:
 
 ```
 make -C bare BRANDYSOURCE=/home/me/BrandySource CPU=ns32016
@@ -31,7 +36,7 @@ directory `GAMES`. Making it again keeps your saved games.
 
 ## Playing
 
-The 32016 starts at the `*` prompt of its ROM, and the 68030 at BrandySource's. Type:
+The 32016 starts at the `*` prompt of its own ROM, and the others at BrandySource's or PiTubeDirect's. Type:
 
 ```
 DIR GAMES
@@ -70,7 +75,7 @@ and Zokoban with the keyboard: pictures, saving and restoring, timed keys and th
 Pictures of the screen are left in `build/bare/ns32016/check`. The first line fetches the CZECH and
 Praxix stories; without them, those two transcripts are left out.
 
-Nothing has been tried on real hardware.
+The checks pass on all seven (`m68k` as a 68000). Nothing has been tried on real hardware.
 
 ## Licence
 
